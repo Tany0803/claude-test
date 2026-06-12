@@ -127,6 +127,16 @@
       font-size: 0.9rem;
       padding: 32px 0;
     }
+
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      20%       { transform: translateX(-6px); }
+      40%       { transform: translateX(6px); }
+      60%       { transform: translateX(-4px); }
+      80%       { transform: translateX(4px); }
+    }
+
+    .shake { animation: shake 0.35s ease; border-color: #ef4444 !important; }
   </style>
 </head>
 <body>
@@ -188,7 +198,13 @@
 
     function addTask() {
       const text = input.value.trim();
-      if (!text) return;
+      if (!text) {
+        input.classList.remove('shake');
+        void input.offsetWidth; // reflow to restart animation
+        input.classList.add('shake');
+        input.addEventListener('animationend', () => input.classList.remove('shake'), { once: true });
+        return;
+      }
       tasks.push({ text, done: false });
       input.value = '';
       save();
